@@ -1,5 +1,6 @@
 mod block_source;
 mod error;
+pub mod import;
 mod input_source;
 pub mod proto;
 mod types;

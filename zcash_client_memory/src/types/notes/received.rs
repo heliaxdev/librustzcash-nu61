@@ -183,6 +183,61 @@ impl ReceivedNote {
         }
     }
 
+    /// Build a received Sapling note imported from an external witness-serving
+    /// indexer, with its commitment-tree position already known. Unlike
+    /// [`Self::from_decrypted_sapling_output`], the note is immediately spendable
+    /// because both its position and nullifier are supplied.
+    pub fn from_sapling_witnessed(
+        account_id: AccountId,
+        txid: TxId,
+        output_index: u32,
+        note: sapling::Note,
+        nf: sapling::Nullifier,
+        is_change: bool,
+        scope: Scope,
+        position: Position,
+    ) -> Self {
+        ReceivedNote {
+            note_id: NoteId::new(txid, Sapling, output_index as u16),
+            txid,
+            output_index,
+            account_id,
+            note: Note::Sapling(note),
+            nf: Some(Nullifier::Sapling(nf)),
+            is_change,
+            memo: Memo::Empty,
+            commitment_tree_position: Some(position),
+            recipient_key_scope: Some(scope),
+        }
+    }
+
+    /// Build a received Orchard note imported from an external witness-serving
+    /// indexer, with its commitment-tree position already known.
+    #[cfg(feature = "orchard")]
+    pub fn from_orchard_witnessed(
+        account_id: AccountId,
+        txid: TxId,
+        action_index: u32,
+        note: orchard::Note,
+        nf: orchard::note::Nullifier,
+        is_change: bool,
+        scope: Scope,
+        position: Position,
+    ) -> Self {
+        ReceivedNote {
+            note_id: NoteId::new(txid, Orchard, action_index as u16),
+            txid,
+            output_index: action_index,
+            account_id,
+            note: Note::Orchard(note),
+            nf: Some(Nullifier::Orchard(nf)),
+            is_change,
+            memo: Memo::Empty,
+            commitment_tree_position: Some(position),
+            recipient_key_scope: Some(scope),
+        }
+    }
+
     /// Creates a ReceivedNote from a decrypted Sapling output (for incoming transactions).
     ///
     /// This is used when syncing discovers a new incoming Sapling note that was
