@@ -333,6 +333,7 @@ where
         end: Some(end),
         pool_types: vec![],
     };
+    let fetch_t = std::time::Instant::now();
     let compact_blocks = client
         .get_block_range(range)
         .await?
@@ -344,6 +345,7 @@ where
         .insert(compact_blocks)
         .await
         .map_err(Error::Cache)?;
+    crate::profiling::add_fetch(fetch_t.elapsed());
 
     Ok(())
 }

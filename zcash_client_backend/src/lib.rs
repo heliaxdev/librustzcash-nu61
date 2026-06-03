@@ -64,6 +64,7 @@
 pub mod data_api;
 mod decrypt;
 pub mod fees;
+pub mod profiling;
 pub mod proposal;
 pub mod proto;
 pub mod scan;

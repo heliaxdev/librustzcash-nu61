@@ -603,6 +603,7 @@ where
     let scanning_keys = ScanningKeys::from_account_ufvks(account_ufvks);
     let mut runners = BatchRunners::<_, (), ()>::for_keys(100, &scanning_keys);
 
+    let scan_t = std::time::Instant::now();
     block_source.with_blocks::<_, DbT::Error>(Some(from_height), Some(limit), |block| {
         runners.add_block(params, block).map_err(|e| e.into())
     })?;
@@ -688,10 +689,13 @@ where
             Ok(())
         },
     )?;
+    crate::profiling::add_scan(scan_t.elapsed());
 
+    let put_t = std::time::Instant::now();
     data_db
         .put_blocks(from_state, scanned_blocks)
         .map_err(Error::Wallet)?;
+    crate::profiling::add_put(put_t.elapsed());
     Ok(scan_summary)
 }
 
